@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172a">
+<title>KKA QUEST — Tantangan Koding & AI</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e35;--panel2:#1c2946;--text:#f4f7ff;--muted:#aab6d3;--accent:#7c9cff;--good:#42d392;--bad:#ff6b7a;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1b2a4c 0,#0b1020 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:20px 15px 40px}
+header{text-align:center;padding:18px 8px 22px}
+.logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#7c9cff,#9b70ff);font-size:30px;box-shadow:0 12px 35px #657cff44}
+h1{font-size:clamp(27px,7vw,42px);margin:12px 0 4px;letter-spacing:1px}
+.sub{color:var(--muted);margin:0}
+.card{background:linear-gradient(160deg,#18233d,#121a2e);border:1px solid #344363;border-radius:22px;padding:20px;box-shadow:0 16px 45px #0005}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.stat{background:#0e172b;border:1px solid #293957;border-radius:14px;padding:11px 8px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.stat strong{font-size:20px}
+.progress{height:9px;background:#0b1223;border-radius:20px;overflow:hidden;margin:10px 0 20px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#6d8cff,#a57bff);transition:width .25s}
+.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:#27375c;color:#cbd8ff;padding:5px 10px;border-radius:99px;font-size:12px;margin-bottom:12px}
+.question{font-size:clamp(18px,4.5vw,23px);line-height:1.45;margin:4px 0 18px;font-weight:700}
+.options{display:grid;gap:10px}
+.option{width:100%;text-align:left;background:#1c2946;color:var(--text);border:1px solid #35476b;border-radius:14px;padding:14px;font-size:15px;line-height:1.4;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+.option:active{transform:scale(.99)}
+.option .letter{flex:0 0 27px;height:27px;border-radius:8px;background:#2b3d65;display:grid;place-items:center;font-weight:800;color:#dbe4ff}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{border-color:var(--good);background:#12372f}
+.option.wrong{border-color:var(--bad);background:#3a202d}
+.feedback{margin-top:15px;padding:14px;border-radius:14px;background:#0e172b;border:1px solid #344363;line-height:1.5}
+.feedback.good{border-color:#2c9d75}.feedback.bad{border-color:#bb5361}
+.feedback strong{display:block;margin-bottom:4px}
+.btn{border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#6f8fff,#9a76ff);color:white;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:15px}
+.btn.secondary{background:#263653;border:1px solid #405579}
+.intro{text-align:center}.intro p{color:var(--muted);line-height:1.6}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.rule{background:#0e172b;border:1px solid #293957;border-radius:13px;padding:12px;font-size:13px;color:#dce5ff}
+.result{text-align:center}.result .big{font-size:54px;margin:6px}
+.result h2{margin:5px 0}.result p{color:var(--muted);line-height:1.55}
+.hidden{display:none!important}
+footer{text-align:center;color:#7382a5;font-size:12px;margin-top:18px}
+@media(max-width:420px){.card{padding:16px}.rules{grid-template-columns:1fr 1fr}.option{padding:12px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">⚡</div>
+  <h1>KKA QUEST</h1>
+  <p class="sub">Tantangan Koding & Kecerdasan Artifisial</p>
+</header>
+
+<section id="start" class="card intro">
+  <span class="tag">LEVEL SULIT • 20 SOAL</span>
+  <h2>Siap menguji kemampuanmu?</h2>
+  <p>Uji pemahaman algoritma, logika, pemrograman, machine learning, data, keamanan, dan etika AI.</p>
+  <div class="rules">
+    <div class="rule">🧠 <b>20 soal</b><br>Materi menantang</div>
+    <div class="rule">❤️ <b>3 nyawa</b><br>Kesempatan menjawab</div>
+    <div class="rule">⭐ <b>100 poin</b><br>Setiap jawaban benar</div>
+    <div class="rule">📘 <b>Pembahasan</b><br>Belajar dari jawaban</div>
+  </div>
+  <button class="btn" onclick="startGame()">MULAI PETUALANGAN</button>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="stats">
+    <div class="stat"><small>Skor</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Nyawa</small><strong id="lives">❤️❤️❤️</strong></div>
+    <div class="stat"><small>Soal</small><strong id="count">1/20</strong></div>
+  </div>
+  <div class="topline"><span id="topic">Algoritma</span><span id="percent">0% selesai</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <span class="tag" id="level">SOAL 1</span>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="btn hidden" onclick="nextQuestion()">SOAL BERIKUTNYA →</button>
+</section>
+
+<section id="result" class="card result hidden">
+  <div class="big" id="resultIcon">🏆</div>
+  <h2 id="resultTitle">Permainan selesai!</h2>
+  <p id="resultText"></p>
+  <div class="stats">
+    <div class="stat"><small>Skor akhir</small><strong id="finalScore">0</strong></div>
+    <div class="stat"><small>Benar</small><strong id="finalCorrect">0/20</strong></div>
+    <div class="stat"><small>Akurasi</small><strong id="accuracy">0%</strong></div>
+  </div>
+  <button class="btn" onclick="startGame()">MAIN LAGI</button>
+  <button class="btn secondary" onclick="showStart()">KEMBALI KE BERANDA</button>
+</section>
+<footer>KKA QUEST • Game edukasi offline • Semangat belajar!</footer>
+</div>
+
+<script>
+const questions = [
+{t:"Algoritma & Logika",q:"Perhatikan pseudocode berikut: x = 2; untuk i dari 1 sampai 4: x = x + i * 2. Berapakah nilai akhir x?",o:["18","20","22","24"],a:2,e:"Nilai awal 2. Penambahan berturut-turut adalah 2, 4, 6, dan 8. Jadi 2 + 2 + 4 + 6 + 8 = 22."},
+{t:"Kompleksitas Algoritma",q:"Sebuah algoritma memeriksa setiap pasangan elemen berbeda dalam array berisi n elemen. Jika tidak ada optimasi, bagaimana kompleksitas waktunya secara asimtotik?",o:["O(log n)","O(n)","O(n log n)","O(n²)"],a:3,e:"Jumlah pasangan berbeda adalah n(n−1)/2. Suku dominannya n², sehingga kompleksitasnya O(n²)."},
+{t:"Struktur Data",q:"Struktur data yang paling tepat untuk menerapkan fitur 'Undo' pada editor teks adalah ...",o:["Queue","Stack","Graph","Hash table"],a:1,e:"Stack memakai prinsip LIFO (Last In, First Out), sehingga tindakan terakhir dapat dibatalkan lebih dahulu."},
+{t:"Logika Boolean",q:"Jika A = 1 dan B = 0, berapakah hasil dari (A AND B) OR (NOT A)?",o:["0","1","Tidak terdefinisi","Bergantung pada tipe data"],a:0,e:"A AND B = 1 AND 0 = 0. NOT A = 0. Maka 0 OR 0 = 0."},
+{t:"Percabangan",q:"Diberikan aturan: jika nilai ≥ 85 mendapat A; jika nilai ≥ 70 mendapat B; selain itu C. Nilai 85 akan masuk ke kategori ...",o:["B","A","C","Tidak ada kategori"],a:1,e:"Kondisi pertama menggunakan ≥ 85, sehingga nilai tepat 85 termasuk kategori A."},
+{t:"Machine Learning",q:"Model klasifikasi memiliki akurasi 99% pada data latih tetapi 68% pada data uji. Masalah yang paling mungkin terjadi adalah ...",o:["Underfitting","Overfitting","Normalisasi","Clustering"],a:1,e:"Model terlalu menyesuaikan diri dengan data latih dan gagal menggeneralisasi pola pada data baru. Ini disebut overfitting."},
+{t:"Evaluasi AI",q:"Dalam deteksi penyakit, sistem harus meminimalkan kasus pasien sakit yang salah diklasifikasikan sebagai sehat. Metrik yang paling perlu diprioritaskan adalah ...",o:["Precision","Recall","Specificity","Akurasi saja"],a:1,e:"Recall mengukur proporsi kasus positif sebenarnya yang berhasil ditemukan. Recall tinggi membantu mengurangi false negative."},
+{t:"Matriks Konfusi",q:"Dari 100 prediksi positif, 80 benar-benar positif. Berapakah precision model?",o:["20%","50%","80%","100%"],a:2,e:"Precision = TP/(TP+FP) = 80/100 = 0,8 atau 80%."},
+{t:"Data & Privasi",q:"Sebuah aplikasi mengumpulkan lokasi pengguna terus-menerus, padahal fitur utamanya hanya kalkulator. Prinsip yang paling dilanggar adalah ...",o:["Minimisasi data","Redundansi data","Komputasi paralel","Augmentasi data"],a:0,e:"Minimisasi data berarti hanya mengumpulkan data yang benar-benar diperlukan untuk tujuan layanan."},
+{t:"Etika AI",q:"Model seleksi beasiswa memberi hasil lebih rendah kepada kelompok tertentu karena data historisnya tidak seimbang. Risiko utama ini disebut ...",o:["Data compression","Algorithmic bias","Overclocking","Data encryption"],a:1,e:"Bias algoritmik dapat muncul ketika data pelatihan tidak mewakili populasi secara adil atau mengandung ketimpangan historis."},
+{t:"Pemrograman",q:"Apa keluaran kode Python berikut? `x = [1, 2, 3]; y = x; y.append(4); print(x)`",o:["[1, 2, 3]","[4]","[1, 2, 3, 4]","Error"],a:2,e:"y dan x merujuk ke objek list yang sama. Perubahan melalui y juga terlihat ketika x dicetak."},
+{t:"Perulangan",q:"Berapa kali perintah di dalam loop dijalankan? `for i in range(2, 11, 3): print(i)`",o:["2 kali","3 kali","4 kali","9 kali"],a:1,e:"range(2, 11, 3) menghasilkan 2, 5, 8. Jadi loop berjalan 3 kali."},
+{t:"Basis Bilangan",q:"Bilangan biner 101101 jika dikonversi ke desimal bernilai ...",o:["41","43","45","47"],a:2,e:"101101₂ = 32 + 8 + 4 + 1 = 45₁₀."},
+{t:"Jaringan Komputer",q:"Fungsi utama DNS dalam jaringan komputer adalah ...",o:["Mengenkripsi semua file","Menerjemahkan nama domain menjadi alamat IP","Mengatur kapasitas RAM","Menghapus malware"],a:1,e:"DNS membantu perangkat menemukan alamat IP yang terkait dengan nama domain."},
+{t:"Keamanan Digital",q:"Mengapa password yang sama tidak disarankan untuk banyak akun?",o:["Membuat internet lebih lambat","Jika satu akun bocor, akun lain ikut berisiko","Mengurangi resolusi layar","Membuat file menjadi besar"],a:1,e:"Penyerang dapat mencoba kredensial yang bocor pada layanan lain. Gunakan kata sandi unik dan autentikasi multifaktor."},
+{t:"Kecerdasan Artifisial",q:"Teknik AI yang memungkinkan komputer mengenali pola dari contoh data tanpa aturan eksplisit untuk setiap kasus disebut ...",o:["Machine learning","Defragmentasi","Rendering","Kompresi lossless"],a:0,e:"Machine learning mempelajari pola dari data untuk membuat prediksi atau keputusan."},
+{t:"Jenis Pembelajaran",q:"Sistem diberi data gambar yang sudah memiliki label 'kucing' dan 'anjing'. Ini merupakan contoh ...",o:["Unsupervised learning","Supervised learning","Reinforcement learning","Random search"],a:1,e:"Supervised learning menggunakan data berlabel sebagai contoh untuk melatih model."},
+{t:"Generative AI",q:"Mengapa keluaran AI generatif tetap perlu diperiksa manusia?",o:["AI selalu tidak bisa menyusun kalimat","AI dapat menghasilkan informasi keliru yang terdengar meyakinkan","AI hanya bekerja tanpa internet","Semua keluaran AI pasti berupa kode"],a:1,e:"Model generatif dapat menghasilkan halusinasi atau informasi yang tidak akurat. Verifikasi sumber tetap penting."},
+{t:"Debugging",q:"Program berjalan tanpa error sintaks, tetapi hasil perhitungannya salah. Jenis kesalahan yang paling mungkin adalah ...",o:["Syntax error","Logical error","Kesalahan instalasi monitor","Kesalahan kabel jaringan"],a:1,e:"Logical error terjadi ketika program dapat dijalankan tetapi logika atau rumusnya menghasilkan keluaran yang keliru."},
+{t:"Etika & Hak Cipta",q:"Saat menggunakan gambar dari internet untuk proyek sekolah yang akan dipublikasikan, tindakan paling tepat adalah ...",o:["Menganggap semua gambar bebas digunakan","Menghapus nama pembuat","Memeriksa lisensi dan mencantumkan atribusi sesuai ketentuan","Mengubah sedikit warna agar otomatis bebas hak cipta"],a:2,e:"Periksa izin/lisensi penggunaan. Berikan atribusi jika diwajibkan; perubahan kecil tidak otomatis menghapus hak cipta."}
+];
+let order=[],idx=0,score=0,lives=3,correct=0,answered=false;
+function show(id){["start","game","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function showStart(){show("start")}
+function startGame(){order=questions.map((_,i)=>i);idx=0;score=0;lives=3;correct=0;show("game");render()}
+function render(){
+ answered=false;
+ const q=questions[order[idx]];
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ document.getElementById("count").textContent=(idx+1)+"/"+questions.length;
+ document.getElementById("topic").textContent=q.t;
+ document.getElementById("percent").textContent=Math.round(idx/questions.length*100)+"% selesai";
+ document.getElementById("bar").style.width=(idx/questions.length*100)+"%";
+ document.getElementById("level").textContent="SOAL "+(idx+1);
+ document.getElementById("question").textContent=q.q;
+ const box=document.getElementById("options");box.innerHTML="";
+ const opts=q.fix||q.o;
+ opts.forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector("span:last-child").textContent=v;b.onclick=()=>choose(i);box.appendChild(b)});
+ document.getElementById("feedback").className="feedback hidden";
+ document.getElementById("next").classList.add("hidden");
+}
+function choose(n){
+ if(answered)return;answered=true;
+ const q=questions[order[idx]],opts=q.fix||q.o,correctAnswer=q.fa??q.a;
+ const buttons=[...document.querySelectorAll(".option")];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===correctAnswer)b.classList.add("correct");if(i===n&&n!==correctAnswer)b.classList.add("wrong")});
+ const fb=document.getElementById("feedback");
+ if(n===correctAnswer){score+=100;correct++;fb.className="feedback good";fb.innerHTML="<strong>✓ Benar! +100 poin</strong>"+q.e}
+ else{lives--;fb.className="feedback bad";fb.innerHTML="<strong>✗ Belum tepat.</strong>Jawaban benar: "+String.fromCharCode(65+correctAnswer)+". "+opts[correctAnswer]+"<br>"+q.e}
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ const next=document.getElementById("next");next.classList.remove("hidden");
+ next.textContent=(idx===questions.length-1||lives===0)?"LIHAT HASIL →":"SOAL BERIKUTNYA →";
+}
+function nextQuestion(){if(idx===questions.length-1||lives===0){finish();return}idx++;render()}
+function finish(){
+ show("result");
+ const acc=Math.round(correct/questions.length*100);
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("finalCorrect").textContent=correct+"/"+questions.length;
+ document.getElementById("accuracy").textContent=acc+"%";
+ let title,icon,txt;
+ if(acc>=85){title="Luar biasa!";icon="🏆";txt="Pemahaman KKA kamu sangat kuat. Terus pertajam kemampuan berpikir komputasional dan kritis."}
+ else if(acc>=60){title="Kerja bagus!";icon="🚀";txt="Kamu sudah memahami banyak konsep. Pelajari pembahasan soal yang belum tepat dan coba lagi."}
+ else{title="Terus berlatih!";icon="💡";txt="Tidak apa-apa. Baca pembahasan setiap soal, lalu ulangi permainan untuk meningkatkan pemahaman."}
+ if(lives===0)txt+=" Permainan berakhir karena kesempatan menjawab habis.";
+ document.getElementById("resultTitle").textContent=title;document.getElementById("resultIcon").textContent=icon;document.getElementById("resultText").textContent=txt;
+}
+</script>
+</body>
+</html>
